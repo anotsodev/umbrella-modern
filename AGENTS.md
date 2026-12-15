@@ -25,3 +25,25 @@ files are **still the live sources** — not yet cut over.
   (`op` CLI at `~/.local/bin/op`; token at `~/.1password-svc-token`).
 - Cutover recipe: `infra/optiplex-management/secrets-1p/README.md`. Don't
   delete the legacy files until each consumer is repointed and verified.
+
+## Cutover task (this workspace's next action)
+
+Queued as **step 6 of 7**. When the operator says "cut over", do ONLY this
+workspace, then stop and report.
+
+- **Neither compose file uses `env_file:`** — both interpolate `${VARS}`.
+  - Dev (`compose.yml`): vars come from the auto-loaded `.env`.
+  - Prod (`compose.prod.yml`): `--env-file .env.production -f compose.prod.yml`
+    (documented on line 2 of that file).
+- Cutover = pass the rendered files at invocation:
+  - dev: `docker compose --env-file /home/ubuntu/.config/umbrella-modern/secrets.env …`
+  - prod: `docker compose --env-file /home/ubuntu/.config/umbrella-modern/production.env -f compose.prod.yml …`
+- Update the Makefile / docs / AGENTS that record those invocations, or the
+  next bring-up silently falls back to the deleted files.
+- Verify: web 200 and DB connects.
+- Then: delete `.env` and `.env.production`, tick row 6 of the status table in
+  `../../infra/optiplex-management/secrets-1p/README.md`, run
+  `python3 ../../infra/optiplex-management/secrets-1p/migrate.py verify`,
+  commit + push. Ask the operator before deleting the untracked
+  `compose.prod.yml.back`.
+- Full recipe: `../../infra/optiplex-management/secrets-1p/cutover-prompt.md`
