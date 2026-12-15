@@ -35,11 +35,12 @@ Two reasons I'm sharing it:
 ## Local development
 
 ```bash
-# 1. Preflight (Docker, Node, ports, .env)
+# 1. Preflight (Docker, Node, ports, rendered secrets)
 make doctor
 
-# 2. Copy the env template and fill in real values
-cp .env.example .env
+# 2. Secrets come from 1Password via secrets-1p — render them to
+#    ~/.config/umbrella-modern/secrets.env (see secrets-1p/README.md):
+bash ~/Projects/infra/optiplex-management/secrets-1p/render.sh umbrella-modern
 
 # 3. Bring the stack online (Postgres + Next.js dev server)
 make up
@@ -90,5 +91,7 @@ verification. The environment template is `deploy/production.env.example`.
 
 - All commits go on the current feature branch. No push until the upstream remote is
   configured by the user.
-- `.env` is gitignored. Real secrets never get committed.
+- Secrets live in 1Password, rendered to `~/.config/umbrella-modern/secrets.env`
+  (dev) and `production.env` (prod) — never committed. See
+  `secrets-1p/README.md` and `~/Projects/SECURITY.md`.
 - License attribution to Security First is preserved in the footer.

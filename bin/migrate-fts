@@ -16,10 +16,13 @@ ok()   { printf "  \033[32m✔\033[0m %s\n" "$1"; }
 fail() { printf "  \033[31m✘\033[0m %s\n" "$1"; exit 1; }
 
 if [ -z "${DATABASE_URL:-}" ]; then
-  if [ -f .env ]; then
+  # Secrets live in the 1Password-rendered file (see secrets-1p/README.md).
+  if [ -f /home/ubuntu/.config/umbrella-modern/secrets.env ]; then
+    set -a; . /home/ubuntu/.config/umbrella-modern/secrets.env; set +a
+  elif [ -f .env ]; then
     set -a; . ./.env; set +a
   else
-    fail "DATABASE_URL is not set and .env is missing"
+    fail "DATABASE_URL is not set and no env file found"
   fi
 fi
 

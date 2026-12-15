@@ -9,7 +9,7 @@ help:
 	@echo "  make reset         Nuke volumes and rebuild from scratch"
 	@echo "  make logs          Tail stack logs"
 	@echo "  make ps            Show container status"
-	@echo "  make doctor        Preflight checks (Docker, ports, Node, .env)"
+	@echo "  make doctor        Preflight checks (Docker, ports, Node, rendered secrets)"
 	@echo "  make install       Install Node dependencies (idempotent)"
 	@echo "  make dev           Run the app natively (fastest HMR)"
 	@echo "  make build         Production build"
@@ -26,25 +26,29 @@ help:
 	@echo "  make backup        Dump Postgres to a named volume (caller wires the cron)"
 	@echo "  make clean         Remove build artifacts and node_modules"
 
+# Rendered secrets (1Password); see secrets-1p/README.md. Compose reads env
+# vars from here even though dev compose.yml currently hardcodes its values.
+ENV_FILE := /home/ubuntu/.config/umbrella-modern/secrets.env
+
 # --- Stack lifecycle ---
 up:
-	docker compose up -d --wait
+	docker compose --env-file $(ENV_FILE) up -d --wait
 	@echo ""
 	@echo "✅ Stack up. App: http://localhost:3000  DB: localhost:5432"
 
 down:
-	docker compose down
+	docker compose --env-file $(ENV_FILE) down
 
 # Idempotent: removes named volumes so the next `up` runs migrations cleanly.
 reset:
-	docker compose down -v
+	docker compose --env-file $(ENV_FILE) down -v
 	$(MAKE) up
 
 logs:
-	docker compose logs -f
+	docker compose --env-file $(ENV_FILE) logs -f
 
 ps:
-	docker compose ps
+	docker compose --env-file $(ENV_FILE) ps
 
 # --- Preflight ---
 doctor:
@@ -76,7 +80,7 @@ seed:
 
 import-content:
 	@echo "▶ Importing umbrella-content into Postgres"
-	@docker compose exec -T web npm run import-content
+	@docker compose --env-file $(ENV_FILE) exec -T web npm run import-content
 	@echo ""
 	@echo "✅ Import complete."
 

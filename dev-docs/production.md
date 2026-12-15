@@ -7,11 +7,16 @@ The production web service builds the Dockerfile's `runner` stage and runs
 
 ## 1. Configure runtime secrets
 
+Secrets are managed in 1Password and rendered to
+`/home/ubuntu/.config/umbrella-modern/production.env` (mode 600). To rotate or
+re-render, run:
+
 ```bash
-cp deploy/production.env.example .env.production
+bash ~/Projects/infra/optiplex-management/secrets-1p/render.sh umbrella-modern-prod
 ```
 
-Fill in every required value in `.env.production`:
+The item is `op://Dev Secrets/optiplex-umbrella-modern-prod` (see
+`secrets-1p/env-template.prod.op` for the key list). Required keys:
 
 - `POSTGRES_PASSWORD`: for a new database, generate a URL-safe password with
   `openssl rand -hex 32`. For the **existing** database volume, use its current
@@ -25,9 +30,10 @@ Fill in every required value in `.env.production`:
 - `RESEND_API_KEY` and `EMAIL_FROM`: a Resend API key and verified sender address.
   Production cannot use the development console-only magic-link transport.
 
-Real env files are gitignored and excluded from the Docker build context. The
-build uses an auth placeholder only for route collection; the real secret must
-be provided at runtime. Never pass real secrets as Docker build arguments.
+Rendered env files live outside the repo (mode 600) and are excluded from the
+Docker build context. The build uses an auth placeholder only for route
+collection; the real secret must be provided at runtime. Never pass real
+secrets as Docker build arguments.
 
 The host port defaults to `127.0.0.1:3000`. Point the host's HTTPS reverse proxy
 or tunnel there. If the proxy is on another machine, set `WEB_BIND_ADDRESS` to
@@ -38,8 +44,8 @@ accordingly. Forward the public Host and X-Forwarded-Proto headers.
 ## 2. Validate and build (does not stop the current site)
 
 ```bash
-docker compose --env-file .env.production -f compose.prod.yml config --quiet
-docker compose --env-file .env.production -f compose.prod.yml build web tools
+docker compose --env-file /home/ubuntu/.config/umbrella-modern/production.env -f compose.prod.yml config --quiet
+docker compose --env-file /home/ubuntu/.config/umbrella-modern/production.env -f compose.prod.yml build web tools
 ```
 
 A build requires network access for npm dependencies and Google Fonts. No live
@@ -80,14 +86,14 @@ After the build and backup have succeeded:
 docker compose down
 
 # Start only Postgres first.
-docker compose --env-file .env.production -f compose.prod.yml up -d --wait db
+docker compose --env-file /home/ubuntu/.config/umbrella-modern/production.env -f compose.prod.yml up -d --wait db
 ```
 
 For an existing database whose schema/content are already current, skip the next
 command. For a fresh deployment (or a reviewed schema update), explicitly run:
 
 ```bash
-docker compose --env-file .env.production -f compose.prod.yml --profile maintenance run --rm tools
+docker compose --env-file /home/ubuntu/.config/umbrella-modern/production.env -f compose.prod.yml --profile maintenance run --rm tools
 ```
 
 The tools job runs `prisma db push --skip-generate` then imports content only if
@@ -98,7 +104,7 @@ Prisma migration history suitable for `prisma migrate deploy`.
 On a **fresh** database, also install full-text search after schema/import:
 
 ```bash
-docker compose --env-file .env.production -f compose.prod.yml exec -T db \
+docker compose --env-file /home/ubuntu/.config/umbrella-modern/production.env -f compose.prod.yml exec -T db \
   psql -U app -d app -v ON_ERROR_STOP=1 < prisma/migrations/fts.sql
 ```
 
@@ -109,9 +115,9 @@ only run in a planned maintenance window.
 Start the production web service:
 
 ```bash
-docker compose --env-file .env.production -f compose.prod.yml up -d --wait web
-docker compose --env-file .env.production -f compose.prod.yml ps
-docker compose --env-file .env.production -f compose.prod.yml logs --tail=80 web
+docker compose --env-file /home/ubuntu/.config/umbrella-modern/production.env -f compose.prod.yml up -d --wait web
+docker compose --env-file /home/ubuntu/.config/umbrella-modern/production.env -f compose.prod.yml ps
+docker compose --env-file /home/ubuntu/.config/umbrella-modern/production.env -f compose.prod.yml logs --tail=80 web
 curl --fail --silent --output /dev/null --write-out '%{http_code}\n' http://127.0.0.1:3000/en
 ```
 
@@ -125,7 +131,7 @@ sign-in as well. Refresh any browser tabs previously loaded from the dev server.
 Back up, review schema changes, build, run maintenance only if needed, then:
 
 ```bash
-docker compose --env-file .env.production -f compose.prod.yml up -d --build --wait web
+docker compose --env-file /home/ubuntu/.config/umbrella-modern/production.env -f compose.prod.yml up -d --build --wait web
 ```
 
 Do not use `make up`, `make migrate`, or `make reset` for production; those target

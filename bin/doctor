@@ -51,13 +51,15 @@ for port in 3000 5432; do
 done
 
 hdr "Checking env files"
-if [ -f .env ]; then
-  ok ".env present"
+# Secrets are rendered from 1Password (see secrets-1p/README.md); the legacy
+# .env is gone post-cutover.
+if [ -f /home/ubuntu/.config/umbrella-modern/secrets.env ]; then
+  ok "rendered secrets present (/home/ubuntu/.config/umbrella-modern/secrets.env)"
 else
-  if [ -f .env.example ]; then
-    warn ".env missing. Run: cp .env.example .env"
+  if [ -f .env ]; then
+    warn "legacy .env in use; rendered secrets missing. Render via ~/Projects/infra/optiplex-management/secrets-1p/render.sh umbrella-modern"
   else
-    fail ".env.example missing — repo is incomplete"
+    fail "no env file — render secrets via secrets-1p/render.sh"
     errors=$((errors+1))
   fi
 fi
