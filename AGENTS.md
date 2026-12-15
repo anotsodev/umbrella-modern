@@ -40,6 +40,11 @@ workspace, then stop and report.
   - prod: `docker compose --env-file /home/ubuntu/.config/umbrella-modern/production.env -f compose.prod.yml …`
 - Update the Makefile / docs / AGENTS that record those invocations, or the
   next bring-up silently falls back to the deleted files.
+- **NEVER run `docker compose down` here.** `caddy-optiplex` declares
+  `umbrella-modern_default` as an **external** network; `down` removes it and
+  takes the reverse proxy with it (verified in
+  `infra/caddy-optiplex/docker-compose.yml` lines 33-34). Use
+  `up -d --force-recreate` only.
 - Verify: web 200 and DB connects.
 - Then: delete `.env` and `.env.production`, tick row 6 of the status table in
   `../../infra/optiplex-management/secrets-1p/README.md`, run
