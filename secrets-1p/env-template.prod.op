@@ -1,0 +1,13 @@
+# 1Password runtime references - Optiplex security/umbrella-modern
+# Item: Dev Secrets / optiplex-umbrella-modern-prod
+# Source(s): .env.production
+# Safe to commit: references only, never values.
+# Rendered to /home/ubuntu/.config/umbrella-modern/production.env by secrets-1p/render.sh
+
+POSTGRES_PASSWORD=op://Dev Secrets/optiplex-umbrella-modern-prod/POSTGRES_PASSWORD
+BETTER_AUTH_SECRET=op://Dev Secrets/optiplex-umbrella-modern-prod/BETTER_AUTH_SECRET
+BETTER_AUTH_URL=op://Dev Secrets/optiplex-umbrella-modern-prod/BETTER_AUTH_URL
+RESEND_API_KEY=op://Dev Secrets/optiplex-umbrella-modern-prod/RESEND_API_KEY
+EMAIL_FROM=op://Dev Secrets/optiplex-umbrella-modern-prod/EMAIL_FROM
+WEB_BIND_ADDRESS=op://Dev Secrets/optiplex-umbrella-modern-prod/WEB_BIND_ADDRESS
+WEB_PORT=op://Dev Secrets/optiplex-umbrella-modern-prod/WEB_PORT

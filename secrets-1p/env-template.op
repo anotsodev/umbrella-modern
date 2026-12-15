@@ -1,0 +1,17 @@
+# 1Password runtime references - Optiplex security/umbrella-modern
+# Item: Dev Secrets / optiplex-umbrella-modern
+# Source(s): .env
+# Safe to commit: references only, never values.
+# Rendered to /home/ubuntu/.config/umbrella-modern/secrets.env by secrets-1p/render.sh
+
+NODE_ENV=op://Dev Secrets/optiplex-umbrella-modern/NODE_ENV
+HOSTNAME=op://Dev Secrets/optiplex-umbrella-modern/HOSTNAME
+PORT=op://Dev Secrets/optiplex-umbrella-modern/PORT
+DATABASE_URL=op://Dev Secrets/optiplex-umbrella-modern/DATABASE_URL
+NEXT_PUBLIC_SUPPORTED_LOCALES=op://Dev Secrets/optiplex-umbrella-modern/NEXT_PUBLIC_SUPPORTED_LOCALES
+NEXT_PUBLIC_DEFAULT_LOCALE=op://Dev Secrets/optiplex-umbrella-modern/NEXT_PUBLIC_DEFAULT_LOCALE
+NEXT_PUBLIC_APP_URL=op://Dev Secrets/optiplex-umbrella-modern/NEXT_PUBLIC_APP_URL
+BETTER_AUTH_SECRET=op://Dev Secrets/optiplex-umbrella-modern/BETTER_AUTH_SECRET
+BETTER_AUTH_URL=op://Dev Secrets/optiplex-umbrella-modern/BETTER_AUTH_URL
+RESEND_API_KEY=op://Dev Secrets/optiplex-umbrella-modern/RESEND_API_KEY
+EMAIL_FROM=op://Dev Secrets/optiplex-umbrella-modern/EMAIL_FROM
