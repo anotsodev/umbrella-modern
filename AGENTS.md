@@ -7,3 +7,21 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Secrets (1Password, cutover pending)
+
+Two vault items, because dev and prod `.env` disagree on `EMAIL_FROM`:
+
+- `op://Dev Secrets/optiplex-umbrella-modern/…` — dev (`.env`, 11 keys), template `secrets-1p/env-template.op`
+- `op://Dev Secrets/optiplex-umbrella-modern-prod/…` — prod (`.env.production`, 7 keys), template `secrets-1p/env-template.prod.op`
+
+Templates are committable references only, no values. The legacy plaintext
+files are **still the live sources** — not yet cut over.
+
+- Render targets: `~/.config/umbrella-modern/secrets.env` (dev) and
+  `~/.config/umbrella-modern/production.env` (prod), both mode 600.
+- Render/rotate: `bash ~/Projects/infra/optiplex-management/secrets-1p/render.sh umbrella-modern`
+  (and `…-prod` variant via the same script; see its README)
+  (`op` CLI at `~/.local/bin/op`; token at `~/.1password-svc-token`).
+- Cutover recipe: `infra/optiplex-management/secrets-1p/README.md`. Don't
+  delete the legacy files until each consumer is repointed and verified.
